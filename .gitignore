@@ -20,3 +20,6 @@ tests/logs/
 .venv-docs/
 rotor_design/out/
 site/
+
+# Resultados dos ensaios (CSV e PNG): dados, não código
+ensaios/

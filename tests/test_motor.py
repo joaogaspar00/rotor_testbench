@@ -23,7 +23,7 @@ import test_commands as tc            # cores, títulos, ligar(), registar(), re
 from communication import NanoError
 from test_commands import negrito, tenue, verde, vermelho, amarelo, ciano
 
-MOTOR_MAX = 50                         # o MOTOR_MAX_PERCENT do pins.h: o Nano nunca passa disto
+MOTOR_MAX = 100                        # o MOTOR_MAX_PERCENT do pins.h: o Nano nunca passa disto
 DEGRAUS = [10, 20, 30, 40, 50, 30, 10] # % de throttle, por esta ordem
 DEGRAU_S = 3                           # s em cada degrau
 TOQUE = 15                             # % com que o motor roda durante o teste do toque

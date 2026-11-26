@@ -56,10 +56,10 @@
             </p>
             <p>
                 Motor:
-                <input id="percent" type="number" min="0" max="50" value="0" style="width: 60px"> %
+                <input id="percent" type="number" min="0" max="100" value="0" style="width: 60px"> %
                 <button onclick="post('/motor', {percent: Number(document.getElementById('percent').value)})">SET</button>
                 <button onclick="post('/motor', {percent: 0})">0 %</button>
-                (SERVER mode, bench UNLOCKED, max 50 %)
+                (SERVER mode, bench UNLOCKED, max 100 %)
             </p>
         </div>
 

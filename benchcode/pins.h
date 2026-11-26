@@ -12,7 +12,7 @@ const unsigned long SERIAL_WAIT_CONNECTION = 1000;   // tempo de espera para a p
 const int PIN_ESC = 9;
 const int ESC_PULSE_MIN = 1000;   // us - throttle 0 %   = motor parado
 const int ESC_PULSE_MAX = 2000;   // us - throttle 100 % = aceleração máxima
-const int MOTOR_MAX_PERCENT = 50; // LIMITE DE SEGURANÇA: o MOTOR nunca passa disto (50 % = 1500 us). Subir só com cuidado.
+const int MOTOR_MAX_PERCENT = 100; // LIMITE DE SEGURANÇA: o MOTOR nunca passa disto (100 % = 2000 us, o máximo do ESC). Baixar para ensaios sem supervisão.
 const int MOTOR_START_PERCENT = 8; // modo POT: primeiro % acima da zona morta (1080 us; abaixo disso o motor só treme)
 
 // LEDs (cada um com uma resistência de 330 Ohm para o GND)

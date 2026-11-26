@@ -86,7 +86,7 @@ SECCOES = [
         ("MOTOR 0",             r"OK MOTOR 0"),                      # o 0 é sempre aceite
         ("MOTOR 10",            r"ERROR MOTOR bench LOCKED STOP"),   # bloqueado: recusado
         ("MOTOR",               r"OK MOTOR 0"),                      # ...e não mexeu
-        ("MOTOR 51",            r"ERROR MOTOR invalid value: 51"),   # acima do MOTOR_MAX_PERCENT (50)
+        ("MOTOR 101",           r"ERROR MOTOR invalid value: 101"),  # acima do MOTOR_MAX_PERCENT (100)
         ("MOTOR -1",            r"ERROR MOTOR invalid value: -1"),
         ("MOTOR abc",           r"ERROR MOTOR invalid value: abc"),
         ("MOTOR 10.5",          r"ERROR MOTOR invalid value: 10.5"), # só percentagens inteiras

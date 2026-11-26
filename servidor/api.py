@@ -4,6 +4,7 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ import serial
 import serial.tools.list_ports
 
 from communication import DEFAULT_PORT, Nano, NanoError
+import ensaio
 
 PORT = os.environ.get("NANO_PORT", DEFAULT_PORT)   # outra porta: NANO_PORT=/dev/ttyUSB1 python3 -m uvicorn ...
 CLIENT_TIMEOUT_S = 2.0      # s sem a dashboard perguntar o /status, com o banco UNLOCKED: STOP (a dashboard fechou?)
@@ -25,6 +27,8 @@ thrust_points = []
 thrust_recording = False
 thrust_start = 0.0
 thrust_lock = threading.Lock()
+
+ensaio_atual = None         # o último ensaio (a correr ou já acabado): a página Ensaio segue-o
 
 # Vigia do cliente: é o heartbeat de novo, um andar acima. O Pi continua a enviar PING ao Nano,
 # por isso se o browser desaparecer com o motor a rodar, quem tem de mandar STOP é o servidor.
@@ -159,6 +163,11 @@ def dashboard(request: Request):
 @app.get("/serial")
 def serial_page(request: Request):
     return templates.TemplateResponse(request, "serial.html", {"page": "serial"})
+
+
+@app.get("/ensaio")
+def ensaio_page(request: Request):
+    return templates.TemplateResponse(request, "ensaio.html", {"page": "ensaio"})
 
 
 # ----- Ler -----
@@ -313,3 +322,62 @@ def thrust(after: int = 0):
     with thrust_lock:
         points = [p for p in thrust_points if p["n"] > after]
     return {"points": points, "recording": thrust_recording}
+
+
+# ----- Ensaio (a página Ensaio: servidor/ensaio.py faz o trabalho, numa thread) -----
+
+class EnsaioRequest(BaseModel):
+    degraus: list[int]
+    estabilizar_s: float
+    medir_s: float
+
+
+# O que a página precisa para se construir: as séries (gráficos), as curvas e os valores por omissão
+@app.get("/ensaio/config")
+def ensaio_config():
+    return ensaio.config()
+
+
+# Arranca um ensaio. O UNLOCK (o botão físico, 2 s) faz parte do ensaio: a página diz quando segurar.
+@app.post("/ensaio/start")
+def ensaio_start(req: EnsaioRequest):
+    global ensaio_atual, thrust_recording
+    if nano is None:
+        raise HTTPException(status_code=503, detail="Nano not connected: plug it in and press CONNECT")
+    if ensaio_atual is not None and ensaio_atual.a_correr():
+        raise HTTPException(status_code=409, detail="A test is already running")
+    if not 1 <= len(req.degraus) <= 40 or any(not 0 <= d <= 100 for d in req.degraus):
+        raise HTTPException(status_code=400, detail="Steps: 1 to 40 values, each 0..100 %")
+    if not (0.5 <= req.estabilizar_s <= 30 and 0.5 <= req.medir_s <= 60):
+        raise HTTPException(status_code=400, detail="Times: settle 0.5..30 s, measure 0.5..60 s")
+    thrust_recording = False                  # o gráfico da Dashboard também pede THRUST: dividiam as leituras
+    ensaio_atual = ensaio.Ensaio(nano, req.degraus, req.estabilizar_s, req.medir_s)
+    ensaio_atual.iniciar()
+    return {"id": ensaio_atual.id}
+
+
+# Pede para parar: o ensaio põe o motor a 0, faz STOP e grava o que já mediu
+@app.post("/ensaio/stop")
+def ensaio_stop():
+    if ensaio_atual is not None:
+        ensaio_atual.parar()
+    return {"ok": True}
+
+
+# Os pontos novos (n > after) e o estado do ensaio. A página pede isto a cada ~300 ms (é também o sinal de vida dela)
+@app.get("/ensaio/dados")
+def ensaio_dados(after: int = 0):
+    global last_status
+    last_status = time.monotonic()            # a página Ensaio também conta para a vigia do cliente
+    if ensaio_atual is None:
+        return {"id": None, "pontos": [], "estado": None}
+    return ensaio_atual.dados(after)
+
+
+# Descarrega um ficheiro de um ensaio (CSV ou PNG), da pasta ensaios/
+@app.get("/ensaio/ficheiro/{nome}")
+def ensaio_ficheiro(nome: str):
+    caminho = os.path.join(ensaio.PASTA, os.path.basename(nome))      # basename: nunca sai da pasta ensaios/
+    if not os.path.isfile(caminho):
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(caminho, filename=os.path.basename(nome))

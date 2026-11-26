@@ -321,6 +321,25 @@ class Nano:
             return int(answer.split()[2])
         raise NanoError(f"Unexpected response for THRUST_OFFSET command: {answer}")
 
+    # Corrente (ACS712, média de 20 ms), tensão da bateria e potência, medidas agora (~22 ms):
+    #   OK POWER 1.10A 11.73V 12.95W -> {"current": 1.10, "voltage": 11.73, "power": 12.95}
+    def power_readings(self):
+        answer = self._command("POWER")
+        if answer.startswith("OK POWER"):
+            parts = answer.split()
+            return {"current": float(parts[2].removesuffix("A")),
+                    "voltage": float(parts[3].removesuffix("V")),
+                    "power": float(parts[4].removesuffix("W"))}
+        raise NanoError(f"Unexpected response for POWER command: {answer}")
+
+    # Refaz o zero da corrente (~100 ms): a leitura deste momento passa a ser 0 A. Devolve o zero novo, em contagens:
+    #   OK POWER_ZERO 514.22 -> 514.22.  Só com o banco LOCKED e o motor parado (senão o Nano responde ERROR).
+    def power_zero(self):
+        answer = self._command("POWER_ZERO")
+        if answer.startswith("OK POWER_ZERO"):
+            return float(answer.split()[2])
+        raise NanoError(f"Unexpected response for POWER_ZERO command: {answer}")
+
     # Para o motor e bloqueia o banco. Devolve True se correu bem, ou levanta NanoError se não.
     def stop(self):
         answer = self._command("STOP")

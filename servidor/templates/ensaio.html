@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Ensaio{% endblock %}
+
+{% block content %}
+    <div class="main-container">
+
+        <!-- coluna da esquerda: os parâmetros, o estado e o resumo -->
+        <div class="left-column">
+            <h2>Step test</h2>
+            <table>
+                <tr><th>Steps (%)</th>   <td><input id="degraus" type="text" style="width: 320px"></td></tr>
+                <tr><th>Settle (s)</th>  <td><input id="estabilizar" type="number" min="0.5" max="30" step="0.5" style="width: 70px"></td></tr>
+                <tr><th>Measure (s)</th> <td><input id="medir" type="number" min="0.5" max="60" step="0.5" style="width: 70px"></td></tr>
+            </table>
+            <p>
+                <button id="btn-iniciar" onclick="iniciar()">&#9654; Start</button>
+                <button id="btn-parar" onclick="parar()">&#9632; Stop</button>
+                (propeller tight, nobody near it; the first step should be 0 %)
+            </p>
+
+            <!-- a mesma caixa da Dashboard: azul = a correr, verde = acabou, vermelho = parou ou erro -->
+            <div id="nano-answer" class="standby">No test yet.</div>
+
+            <h2>Checks</h2>
+            <table id="verificacoes"></table>
+
+            <h2>Summary</h2>
+            <table id="resumo"></table>
+
+            <h2>Files</h2>
+            <p id="ficheiros">-</p>
+        </div>
+
+        <!-- coluna da direita: os gráficos (criados pelo ensaio.js a partir do /ensaio/config) -->
+        <div class="right-column" id="graficos"></div>
+
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/static/ensaio.js"></script>
+{% endblock %}

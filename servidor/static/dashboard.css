@@ -1,4 +1,4 @@
-/* Estilos da dashboard (servidor/dashboard.html) */
+/* Estilos da dashboard (servidor/templates/: base.html, bench_controllers.html, serial.html) */
 
 body { font-family: sans-serif; margin: 30px; }
 th, td { text-align: left; padding: 4px 32px 4px 0; }

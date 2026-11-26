@@ -1,4 +1,4 @@
-// JavaScript da página Dashboard (templates/dashboard.html): pede o estado ao servidor e envia as ordens
+// JavaScript da página Dashboard (templates/bench_controllers.html): pede o estado ao servidor e envia as ordens
 
 // Pergunta o estado ao servidor e mostra-o na tabela. Corre a cada 500 ms.
 // (É também o sinal de vida da página: se parar 2 s com o banco UNLOCKED, o servidor manda STOP.)

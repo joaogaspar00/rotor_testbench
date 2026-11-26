@@ -153,7 +153,7 @@ templates = Jinja2Templates(directory=os.path.join(HERE, "templates"))
 
 @app.get("/")
 def dashboard(request: Request):
-    return templates.TemplateResponse(request, "dashboard.html", {"page": "dashboard"})
+    return templates.TemplateResponse(request, "bench_controllers.html", {"page": "dashboard"})
 
 
 @app.get("/serial")

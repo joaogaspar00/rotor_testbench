@@ -4,7 +4,7 @@
     {
       "label": "Update Firmware",
       "type": "shell",
-      "command": "pkill -x serial-monitor; pkill -f '[s]ervidor/run.py'; pkill -f '[u]vicorn api:app'; sleep 1; arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old --upload -p /dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0 ${workspaceFolder}/benchcode",
+      "command": "pkill -x serial-monitor; pkill -f '[u]vicorn api:app'; sleep 1; arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old --upload -p /dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0 ${workspaceFolder}/benchcode",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     },
@@ -17,19 +17,13 @@
     {
       "label": "Run Server",
       "type": "shell",
-      "command": "python3 ${workspaceFolder}/servidor/run.py",
-      "problemMatcher": []
-    },
-    {
-      "label": "Run Dashboard",
-      "type": "shell",
-      "command": "python3 -m uvicorn api:app --app-dir ${workspaceFolder}/servidor --host 0.0.0.0 --port 8000",
+      "command": "/usr/bin/python3 -m uvicorn api:app --app-dir ${workspaceFolder}/servidor --host 0.0.0.0 --port 8000",
       "problemMatcher": []
     },
     {
       "label": "Run Docs",
       "type": "shell",
-      "command": "python3 -m http.server 8080 --directory ${workspaceFolder}/docs",
+      "command": "${workspaceFolder}/.venv-docs/bin/mkdocs serve -f ${workspaceFolder}/mkdocs.yml -a 0.0.0.0:8080",
       "problemMatcher": []
     }
   ]

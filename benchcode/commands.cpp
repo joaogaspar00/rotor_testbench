@@ -56,6 +56,43 @@ static void cmdAir(const Command&) {
     Serial.println(F("kg/m3"));
 }
 
+// POWER -> "OK POWER <corrente>A <tensão>V <potência>W", p. ex. "OK POWER 0.10A 11.62V 1.16W"
+//          a corrente vem do ACS712 (A3, média de 20 ms), a tensão da bateria (A0). Demora ~22 ms.
+static void cmdPower(const Command&) {
+    PowerReading power;                              // 1) uma "caixa" vazia para as três leituras
+
+    if (!readPower(power)) {                         // 2) o readPower enche a caixa (por agora nunca falha)
+        Serial.println(F("ERROR POWER no sensor"));
+        return;
+    }
+
+    Serial.print(F("OK POWER "));                    // 3) escreve a resposta, peça a peça
+    Serial.print(power.current, 2);                  //    0.10
+    Serial.print(F("A "));
+    Serial.print(power.volts, 2);                    //    11.62
+    Serial.print(F("V "));
+    Serial.print(power.watts, 2);                    //    1.16
+    Serial.println(F("W"));
+}
+
+// POWER_ZERO -> "OK POWER_ZERO <zero>", p. ex. "OK POWER_ZERO 501.35": o zero da corrente passa a ser a leitura
+//               deste momento (média de 100 ms), em contagens do analogRead(). Medido com o banco já a funcionar
+//               (LEDs acesos...), nas mesmas condições das leituras: mais certo do que o zero do arranque.
+//               "ERROR POWER_ZERO bench <estado>" se o banco não estiver LOCKED (com o motor a rodar o zero seria errado)
+static void cmdPowerZero(const Command&) {
+    if (!isBenchLocked()) {
+        Serial.print(F("ERROR POWER_ZERO bench "));
+        printBenchState();
+        Serial.println();
+        return;
+    }
+
+    currentSensorZeroing();
+
+    Serial.print(F("OK POWER_ZERO "));
+    Serial.println(currentSensorZeroValue(), 2);
+}
+
 // THRUST -> "OK THRUST <valor>gf <valor>Newtons", p. ex. "OK THRUST 1234gf 12.08Newtons"
 //           "ERROR THRUST no sensor" se não há célula (a tara falhou no arranque, ou já houve um timeout)
 //           "ERROR THRUST timeout"   se a célula deixou de responder AGORA (a partir daí: "no sensor", até ao reset)
@@ -273,6 +310,8 @@ static const CommandEntry COMMANDS[] = {
 //   nome       min max  função      uso
     { "POT",    0,  0,   cmdPot,     "POT" },
     { "AIR",    0,  0,   cmdAir,     "AIR" },
+    { "POWER",  0,  0,   cmdPower,   "POWER" },
+    { "POWER_ZERO", 0, 0, cmdPowerZero, "POWER_ZERO" },
     { "TONE",   1,  2,   cmdTone,    "TONE <freq> [ms]" },
     { "BENCH",  0,  0,   cmdBench,   "BENCH" },
     { "UNLOCK", 0,  0,   cmdUnlock,  "UNLOCK" },

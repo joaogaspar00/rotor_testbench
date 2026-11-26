@@ -86,6 +86,12 @@ const float G_TO_N = 0.00980665;            // 1 g de massa pesa 0,00980665 N
 const unsigned long THRUST_SENSOR_TIMEOUT_MS = 150; // Tempo máximo que a célula de carga pode estar sem responder. Se passar disto, marca como perdida.
 const unsigned long THRUST_TARE_TIMEOUT_MS = 500;  // Tempo máximo que a célula de carga pode estar sem responder durante a tara. Se passar disto, marca como perdida.
 
+// Sensor de corrente
+const int PIN_CURRENT_SENSOR = A3;
+const float CURRENT_SENSOR_SENSIBILITY = 0.066;
+const unsigned long CURRENT_WINDOW_US = 20000;   // cada leitura é a média de 20 ms = 1 ciclo dos 50 Hz (a interferência da rede anula-se)
+const int CURRENT_ZERO_WINDOWS = 5;              // o zero é a média de 5 janelas = 100 ms (abaixo dos ~250 ms do watchdog)
+
 // O Nano tem UM só conversor analógico, partilhado por todos os pinos analógicos. Logo a seguir a mudar de pino, a primeira leitura ainda se "lembra" do pino anterior. Chamar isto UMA vez antes das leituras de um pino; depois usar analogRead() normalmente.
 inline void settleAnalog(int pin) {
     analogRead(pin);            // deitada fora: o conversor muda para este pino e estabiliza

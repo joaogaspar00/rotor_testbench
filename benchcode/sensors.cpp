@@ -9,6 +9,9 @@ static bool thrustSensorFound = false;            // o sensor foi encontrado no 
 static long offset = 0;              // a tara da célula de carga (HX711)
 
 
+static float currentSensorZero = 512;   // o analogRead() sem corrente, em contagens (~512 = metade da escala). Medido no arranque: currentSensorZeroing()
+
+
 // Faz a leitura das propriedades do ar
 bool readAir(AirReading& air) {  // true se leu; false se não há sensor 
 
@@ -37,6 +40,8 @@ static long readThrustSensorRaw() {
     return value;
 }
 
+
+
 // Faz a leitura do valor de propulsão e converte-o em valores úteis: em gf e em newtons
 bool readThrust(ThrustReading& thrust) {
 
@@ -58,6 +63,36 @@ bool readThrust(ThrustReading& thrust) {
     return true;
 }
 
+
+
+// A média das leituras do sensor de corrente durante CURRENT_WINDOW_US (20 ms), em contagens (0..1023).
+// Usada pelo readPower (cada medição) e pelo currentSensorZeroing (o zero).
+static float readCurrentSensorRaw() {
+    long value = 0;
+    int n = 0;
+    settleAnalog(PIN_CURRENT_SENSOR);                       // antes do relógio: a janela fica com 20 ms certos
+
+    unsigned long inicio = micros();
+    while (micros() - inicio < CURRENT_WINDOW_US) {         // 20 ms = um ciclo dos 50 Hz
+        value += analogRead(PIN_CURRENT_SENSOR);
+        n++;                                                // quantas leituras (para a média)
+    }
+    return (float)value / n;
+}
+
+// Lê a corrente (média de 20 ms), a tensão da bateria e a potência. Demora ~22 ms.
+bool readPower(PowerReading& power){
+    float media = readCurrentSensorRaw();
+    float amps = (media - currentSensorZero) * VREF / 1023 / CURRENT_SENSOR_SENSIBILITY;
+
+    power.current = amps;
+    power.volts = batteryVolts();
+    power.watts = power.current * power.volts;
+
+    return true;
+}
+
+
 // A janela para o thrustSensorFound (static: só este ficheiro o vê), para o commands.cpp
 bool thrustSensorOk(){
     return thrustSensorFound;
@@ -65,6 +100,11 @@ bool thrustSensorOk(){
 
 long thrustSensorOffset() {
     return offset;
+}
+
+// A janela para o currentSensorZero (static: só este ficheiro o vê): o zero da corrente, em contagens do analogRead()
+float currentSensorZeroValue() {
+    return currentSensorZero;
 }
 
 
@@ -94,6 +134,17 @@ void thrustSensorTare() {
 
 }
 
+// Mede o zero do sensor de corrente: a média de CURRENT_ZERO_WINDOWS janelas de 20 ms (~100 ms), em contagens.
+// Só faz sentido SEM corrente: motor parado (com a bateria ligada, o zero inclui o consumo do ESC parado, ~0,1 A).
+// O zero do ACS712 muda com o tempo e a temperatura: medir no arranque e antes de cada ensaio.
+void currentSensorZeroing() {
+    float soma = 0;
+    for (int i = 0; i < CURRENT_ZERO_WINDOWS; i++) {
+        soma += readCurrentSensorRaw();
+    }
+    currentSensorZero = soma / CURRENT_ZERO_WINDOWS;
+}
+
 // Inicializa a célula de carga (HX711) e faz a tara (offset)
 void initialThrustSensorSetup() {
 
@@ -111,7 +162,9 @@ void initialThrustSensorSetup() {
 void initialSensorsSetup() {
     initialAirSensorSetup();
     initialThrustSensorSetup();
+    currentSensorZeroing();         // o zero da corrente (o motor está parado: o banco arranca LOCKED)
 }
+
 
 
 

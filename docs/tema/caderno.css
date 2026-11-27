@@ -1,0 +1,198 @@
+/* O tema "caderno de laboratório" das docs.
+   Papel creme com quadrícula leve, uma linha vermelha de margem, títulos "à mão" a azul de caneta,
+   e as notas (!!! note / !!! warning no Markdown) na margem, ao lado do texto.
+   As cores e as medidas estão todas aqui em cima: mude-as à vontade. */
+
+:root {
+    --papel: #fbfaf5;            /* o creme do papel */
+    --quadricula: #e6ecf3;       /* as linhas da quadrícula (muito leves) */
+    --quadrado: 24px;            /* o tamanho de cada quadrado */
+    --margem-linha: #e3a3a3;     /* a linha vermelha da margem */
+    --caneta: #1f4e9e;           /* o azul da caneta: títulos e links */
+    --aviso: #b3261e;            /* o vermelho dos avisos */
+    --tinta: #2b2b2b;            /* o texto */
+    --lapis: #6b6b6b;            /* texto secundário (datas, legendas) */
+    --largura-margem: 170px;     /* a coluna da margem */
+    --largura-texto: 760px;      /* a largura máxima do texto */
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--papel); }
+
+body {
+    margin: 0;
+    /* a página ocupa pelo menos a janela toda: a folha estica e o rodapé fica sempre no fundo */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--tinta);
+    font: 18px/1.65 "Source Sans 3", sans-serif;
+    /* a quadrícula: duas camadas de riscas finas, uma na horizontal e outra na vertical */
+    background-color: var(--papel);
+    background-image:
+        linear-gradient(var(--quadricula) 1px, transparent 1px),
+        linear-gradient(90deg, var(--quadricula) 1px, transparent 1px);
+    background-size: var(--quadrado) var(--quadrado);
+}
+
+a { color: var(--caneta); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ----- o topo ----- */
+
+.capa {
+    width: 100%;
+    max-width: calc(var(--largura-margem) + var(--largura-texto) + 60px);
+    margin: 0 auto;
+    padding: 28px 20px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--caneta);
+}
+
+.titulo-caderno {
+    font: 700 40px/1 "Caveat", cursive;
+    color: var(--caneta);
+    text-decoration: none;
+    padding-bottom: 8px;
+}
+.titulo-caderno span { font-weight: 500; font-size: 28px; color: var(--lapis); }
+
+/* as entradas como separadores de cartolina, presos ao risco azul */
+.separadores { display: flex; gap: 6px; }
+.separadores a {
+    font: 600 15px "Source Sans 3", sans-serif;
+    text-decoration: none;
+    color: var(--tinta);
+    background: #f1ead6;
+    border: 1px solid #d8cdb0;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 6px 14px 4px;
+}
+.separadores a:hover { background: #ebe2c8; }
+.separadores a.ativo { background: var(--caneta); border-color: var(--caneta); color: #fff; }
+
+/* ----- a folha: margem | linha vermelha | texto ----- */
+
+.folha {
+    flex: 1;                     /* estica até ao rodapé: a linha vermelha da margem vai até lá abaixo */
+    width: 100%;
+    max-width: calc(var(--largura-margem) + var(--largura-texto) + 60px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: var(--largura-margem) 1fr;
+}
+
+.margem {
+    padding: 34px 18px 20px 20px;
+    border-right: 2px solid var(--margem-linha);
+    color: var(--lapis);
+    font-size: 15px;
+}
+.margem .entrada { font: 700 34px/1 "Caveat", cursive; color: var(--margem-linha); margin-bottom: 14px; }
+/* as páginas da secção (p. ex. Software: Overview, Comandos), como separadores pequenos na margem */
+.margem .seccao { font: 700 24px/1 "Caveat", cursive; color: var(--caneta); margin: 6px 0 6px; }
+.margem .paginas { list-style: none; margin: 0 0 8px; padding: 0; font-size: 15px; }
+.margem .paginas li { margin: 2px 0; }
+.margem .paginas a { color: var(--tinta); text-decoration: none; display: block; padding: 2px 8px; border-left: 3px solid transparent; }
+.margem .paginas a:hover { color: var(--caneta); border-left-color: var(--quadricula); }
+.margem .paginas li.atual a { color: var(--caneta); font-weight: 600; border-left-color: var(--caneta); }
+
+.margem .indice { margin: 24px 0 0; padding-left: 18px; font-size: 14px; }
+.margem .indice a { color: var(--lapis); text-decoration: none; }
+.margem .indice a:hover { color: var(--caneta); }
+
+.texto { padding: 20px 20px 60px 40px; max-width: calc(var(--largura-texto) + 60px); position: relative; }
+
+/* ----- os títulos "à mão" ----- */
+
+.texto h1, .texto h2, .texto h3 { font-family: "Caveat", cursive; color: var(--caneta); line-height: 1.1; }
+.texto h1 { font-size: 52px; margin: 10px 0 16px; }
+.texto h2 { font-size: 36px; margin: 40px 0 10px; }
+.texto h2::after {           /* um sublinhado a lápis, mais curto do que o título */
+    content: ""; display: block; width: 90px; height: 3px; margin-top: 4px;
+    background: var(--caneta); opacity: 0.35; border-radius: 2px;
+}
+.texto h3 { font-size: 28px; margin: 28px 0 6px; }
+.texto .headerlink { opacity: 0; margin-left: 8px; text-decoration: none; font-family: "Source Sans 3", sans-serif; font-size: 0.5em; }
+.texto h2:hover .headerlink, .texto h3:hover .headerlink { opacity: 0.6; }
+
+/* ----- código e comandos: como etiquetas coladas no caderno ----- */
+
+code { font: 0.88em "JetBrains Mono", monospace; background: #f0ede2; padding: 1px 5px; border-radius: 3px; }
+pre {
+    background: #fffdf6; border: 1px solid #ddd5bd; border-left: 4px solid var(--caneta);
+    padding: 12px 16px; overflow-x: auto; border-radius: 3px;
+}
+pre code { background: none; padding: 0; }
+
+/* ----- tabelas: como linhas do caderno ----- */
+
+table { border-collapse: collapse; margin: 16px 0; width: 100%; font-size: 16px; background: rgba(255, 255, 255, 0.6); }
+th { text-align: left; font-weight: 600; border-bottom: 2px solid var(--caneta); padding: 6px 12px 6px 0; }
+td { border-bottom: 1px solid var(--quadricula); padding: 6px 12px 6px 0; vertical-align: top; }
+
+/* ----- figuras ----- */
+
+figure { margin: 20px 0; text-align: center; }
+figure img { max-width: 100%; height: auto; background: #fff; padding: 8px; border: 1px solid #ddd5bd;
+             box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.06); transform: rotate(-0.4deg); }   /* uma "fotografia" colada */
+figcaption { font: 600 22px "Caveat", cursive; color: var(--lapis); margin-top: 6px; }
+
+/* a numeração automática das figuras: cada página começa no 1, e cada <figure> com legenda soma 1.
+   A legenda escreve-se SEM o número ("o que a imagem mostra"); o "Fig. 1: " aparece sozinho. */
+.texto { counter-reset: figura; }
+figure:has(figcaption) { counter-increment: figura; }
+figcaption::before { content: "Fig. " counter(figura) ": "; }      /* "Fig." serve em português e em inglês */
+
+/* ----- as notas na margem (!!! note / !!! warning) ----- */
+
+.admonition {
+    float: left; clear: left;
+    width: calc(var(--largura-margem) - 30px);
+    margin-left: calc(-1 * var(--largura-margem) - 20px);   /* sai do texto e vai para a margem (alinhada com as datas) */
+    font: 500 19px/1.25 "Caveat", cursive;
+    color: var(--caneta);
+    transform: rotate(-1.5deg);
+}
+.admonition p { margin: 0 0 4px; }
+.admonition .admonition-title { font-weight: 700; text-transform: lowercase; }
+.admonition.warning, .admonition.danger, .admonition.caution { color: var(--aviso); }
+.admonition.warning .admonition-title::before,
+.admonition.danger .admonition-title::before { content: "⚠ "; }
+
+/* ----- o fundo ----- */
+
+.autores { color: var(--lapis); font-size: 13px; margin-top: 48px; }
+.autores a { color: var(--lapis); }
+
+.rodape {
+    width: 100%;
+    max-width: calc(var(--largura-margem) + var(--largura-texto) + 60px);
+    margin: 0 auto 30px;
+    padding: 14px 20px 0;
+    border-top: 1px solid #ddd5bd;
+    color: var(--lapis);
+    font-size: 14px;
+}
+.rodape a { color: var(--lapis); }
+
+/* ----- ecrãs estreitos (telemóvel): sem margem; as notas ficam no meio do texto ----- */
+
+@media (max-width: 820px) {
+    body { font-size: 17px; }
+    .folha { grid-template-columns: 1fr; }
+    .margem { border-right: none; border-bottom: 2px solid var(--margem-linha); padding: 16px 16px 10px; display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; }
+    .margem .entrada { margin: 0; }
+    .margem .indice { display: none; }
+    .margem .paginas { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+    .texto { padding: 12px 16px 40px; }
+    .texto h1 { font-size: 42px; }
+    .admonition { float: none; width: auto; margin: 16px 0; padding-left: 12px; border-left: 3px solid currentColor; transform: none; }
+    .capa { padding: 18px 16px 0; }
+    .titulo-caderno { font-size: 32px; }
+}

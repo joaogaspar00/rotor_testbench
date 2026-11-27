@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- O tema "caderno de laboratório" das docs (MkDocs, sem o Material).
+     O MkDocs preenche este template para cada página .md da pasta docs/paginas/:
+       page.content  o texto da página, já em HTML        nav          as páginas, para os separadores
+       page.meta     as datas do git (plugin de datas)    config.extra o rodapé (redes, versão)
+     O aspeto está todo no caderno.css. -->
+<html lang="{{ config.theme.locale or 'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}</title>
+    {% if config.site_description %}<meta name="description" content="{{ config.site_description }}">{% endif %}
+    {% if config.site_author %}<meta name="author" content="{{ config.site_author }}">{% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ 'caderno.css' | url }}">
+</head>
+<body>
+
+    <!-- o topo: o nome do caderno e as entradas como separadores de cartolina -->
+    <header class="capa">
+        <a class="titulo-caderno" href="{{ nav.homepage.url | url }}">{{ config.site_name }} <span>— lab notebook</span></a>
+        <nav class="separadores">
+            {% for item in nav %}
+                {# uma secção (p. ex. Software: Overview, Comandos) não tem endereço: o separador abre a 1.ª página dela #}
+                {% set destino = item.children[0] if item.is_section else item %}
+                <a href="{{ destino.url | url }}" {% if item.active %}class="ativo"{% endif %}>{{ item.title }}</a>
+            {% endfor %}
+        </nav>
+    </header>
+
+    <!-- a folha: a margem (à esquerda da linha vermelha) e o texto -->
+    <main class="folha">
+        <aside class="margem">
+            {% for p in nav.pages %}{% if p == page %}
+                <div class="entrada">#{{ '%02d' % loop.index }}</div>
+            {% endif %}{% endfor %}
+
+            {# as páginas da secção onde se está (p. ex. na Software: Overview, Comandos), com a atual marcada #}
+            {% for item in nav %}{% if item.is_section and item.active %}
+                <div class="seccao">{{ item.title }}</div>
+                <ul class="paginas">
+                    {% for p in item.children %}
+                        <li {% if p.active %}class="atual"{% endif %}><a href="{{ p.url | url }}">{{ p.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}{% endfor %}
+            {% if page.toc|length and page.toc.items[0].children|length > 1 %}
+                <ol class="indice">
+                    {% for item in page.toc.items[0].children %}
+                        <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+        </aside>
+
+        <article class="texto">
+            {{ page.content }}
+
+            <!-- no fim, em pequeno: quem escreveu e as datas (do git) -->
+            <p class="autores">
+                {% if git_page_authors %}written by {{ git_page_authors }}{% endif %}
+                {% if page.meta.git_creation_date_localized %} · started {{ page.meta.git_creation_date_localized }}{% endif %}
+                {% if page.meta.git_revision_date_localized %} · last edit {{ page.meta.git_revision_date_localized }}{% endif %}
+            </p>
+        </article>
+    </main>
+
+    <!-- o fundo: o nome, as redes e a versão -->
+    <footer class="rodape">
+        <span>{{ config.copyright or '' }}</span>
+        {% for s in config.extra.social or [] %}
+            · <a href="{{ s.link }}" target="_blank" rel="noopener">{{ s.name }}</a>
+        {% endfor %}
+        {% if config.extra.version %} · v{{ config.extra.version }}{% endif %}
+        {% if config.repo_url %} · <a href="{{ config.repo_url }}" target="_blank" rel="noopener">source</a>{% endif %}
+    </footer>
+
+    <!-- as referências às figuras: um link vazio para o id de uma figura desta página, [](#fig-arquitetura),
+         passa a dizer "Fig. 1" (o mesmo número que o caderno.css escreve na legenda) -->
+    <script>
+        const figuras = [...document.querySelectorAll(".texto figure")].filter(f => f.querySelector("figcaption"));
+        const numero = {};
+        figuras.forEach((f, i) => { if (f.id) numero[f.id] = i + 1; });
+        document.querySelectorAll('.texto a[href^="#"]').forEach(a => {
+            const id = decodeURIComponent(a.getAttribute("href").slice(1));
+            if (id in numero && a.textContent.trim() === "") a.textContent = `Fig. ${numero[id]}`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+# Documentação do Rotor Testbench (MkDocs, com o tema próprio "caderno de laboratório"). Tudo dentro de docs/:
+#   docs/mkdocs.yml   esta configuração
+#   docs/paginas/     as páginas, em Markdown (e as imagens e o CNAME do domínio)
+#   docs/tema/        o tema: main.html (o template) e caderno.css (o aspeto)
+#   Ver no PC (atualiza sozinho ao gravar):  .venv-docs/bin/mkdocs serve -f docs/mkdocs.yml -a 0.0.0.0:8080
+#   Gerar o site (pasta docs/site/):         .venv-docs/bin/mkdocs build -f docs/mkdocs.yml
+# O site é publicado pela GitHub Action em .github/workflows/docs.yml.
+
+site_name: Rotor Testbench
+site_url: https://bench.joaopsgaspar.pt/
+site_author: João Gaspar
+site_description: Thrust test bench for rotors and motors
+
+# O repositório: o link "source" no rodapé
+repo_url: https://github.com/joaogaspar00/rotor_testbench
+repo_name: joaogaspar00/rotor_testbench
+edit_uri: edit/main/docs/paginas/
+
+copyright: Copyright &copy; 2026 João Gaspar
+
+docs_dir: paginas              # as páginas (relativo a este ficheiro)
+
+theme:
+  name: null                   # sem tema pronto: o nosso, em docs/tema/ (main.html + caderno.css)
+  custom_dir: tema
+  locale: en
+
+nav:
+  - Home: index.md
+  - Hardware:
+    - Overview: hardware/index.md
+    - Montagem: hardware/montagem.md
+  - Software:
+    - Overview: software/index.md
+    - Instalação: software/instalacao.md
+    - Firmware: software/firmware.md
+    - Comunicação série: software/comunicacao.md
+    - Comandos: software/comandos.md
+    - Periféricos: software/perifericos.md
+    - Servidor: software/servidor.md
+
+plugins:
+  # Datas no fundo de cada página, tiradas do git: criação e última alteração
+  - git-revision-date-localized:
+      type: date
+      enable_creation_date: true
+      fallback_to_build_date: true
+  # Autores de cada página, tirados do git
+  - git-authors:
+      show_email_address: false
+
+markdown_extensions:
+  - attr_list                  # { width="800" } nas imagens
+  - md_in_html                 # Markdown dentro de <figure> (legendas)
+  - tables
+  - admonition                 # caixas !!! note / !!! warning
+  - toc:
+      permalink: true
+
+extra:
+  version: "0.1"               # a versão do projeto, no rodapé
+  social:
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/joaogaspar00
+      name: LinkedIn
+    - icon: fontawesome/brands/github
+      link: https://github.com/joaogaspar00
+      name: GitHub

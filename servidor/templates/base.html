@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Rotor Testbench - {% block title %}{% endblock %}</title>
-    <link rel="stylesheet" href="/static/dashboard.css">
+    <!-- o ?v= muda quando o CSS muda: obriga o browser a ir buscar o novo, em vez do que guardou em cache -->
+    <link rel="stylesheet" href="/static/dashboard.css?v=4">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 
@@ -12,6 +13,33 @@
 <body>
     <!-- O que é comum a todas as páginas: o título e o menu. Cada página preenche os blocos de baixo. -->
     <h1>Rotor Testbench DASHBOARD </h1>
+
+    <!-- por cima do menu, em TODAS as páginas: os LEDs da breadboard e a ligação USB (o hardware.js atualiza-os) -->
+    <div class="hardware">
+        <div class="semaforo" title="The LEDs on the breadboard">
+            <span class="led vermelho" id="led-red"></span>
+            <span class="led verde" id="led-green"></span>
+            <span class="led amarelo" id="led-yellow"></span>
+        </div>
+
+        <div class="usb desligado" id="usb" title="USB link Raspberry Pi - Arduino Nano">
+            <svg viewBox="0 0 280 64" width="280" height="64">
+                <!-- o cabo e a ficha andam juntos (a ficha sai da porta); a placa do Pi é desenhada por cima -->
+                <g class="ficha">
+                    <line class="cabo" x1="60" y1="32" x2="178" y2="32"/>
+                    <line class="dados" x1="80" y1="32" x2="178" y2="32"/>
+                    <rect x="176" y="24" width="22" height="16" rx="2"/>
+                </g>
+                <rect class="placa pi" x="2" y="10" width="78" height="44" rx="6"/>
+                <text x="41" y="37" text-anchor="middle">Raspberry Pi</text>
+                <rect class="porta" x="198" y="22" width="8" height="20" rx="1"/>
+                <rect class="placa nano" x="206" y="10" width="72" height="44" rx="6"/>
+                <text x="242" y="37" text-anchor="middle">Arduino</text>
+                <g class="cruz"><line x1="160" y1="20" x2="174" y2="44"/><line x1="174" y1="20" x2="160" y2="44"/></g>
+            </svg>
+            <div class="usb-texto" id="usb-texto">-</div>
+        </div>
+    </div>
 
     <!-- "page" vem do api.py: marca no menu a página onde se está -->
     <div class="topnav">
@@ -23,6 +51,7 @@
 
     {% block content %}{% endblock %}
 
+    <script src="/static/hardware.js?v=2"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

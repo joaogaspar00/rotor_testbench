@@ -192,6 +192,19 @@ def status():
         }
 
 
+# O que o desenho por cima do menu precisa (todas as páginas, a cada 500 ms): o banco e o ESC vêm dos eventos
+# (EVT BENCH, EVT ESC) que o servidor já guarda; só a bateria é perguntada ao Nano. Leve, para não atrasar um ensaio.
+@app.get("/hardware")
+def hardware():
+    global last_status
+    last_status = time.monotonic()            # uma página aberta também é sinal de vida (a vigia do cliente)
+    if nano is None:
+        call("battery_status")                # sem Nano: o call() responde 503
+    with nano.quiet():
+        bat = call("battery_status")
+    return {"bench": nano.bench, "esc": nano.esc, "battery": bat["state"]}
+
+
 # O registo da porta série: as linhas depois da número 'after'. all=true inclui o tráfego de fundo (PING, /status)
 @app.get("/serial-log")
 def serial_log(after: int = 0, all: bool = False):

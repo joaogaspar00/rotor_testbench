@@ -1,9 +1,11 @@
 {
-  // Quando a porta 8080 (Run Docs) aparecer no Pi, o VS Code reencaminha-a e abre-a no browser do PC
+  // Quando a porta 8080 (Run Docs) aparecer no Pi, o VS Code reencaminha-a e AVISA (com um botão para abrir).
+  // Não "openBrowser": o mkdocs serve mantém ligações de live reload abertas, e o VS Code voltava a abrir o browser
+  // a cada uma (um separador novo por segundo).
   "remote.portsAttributes": {
     "8080": {
       "label": "Docs",
-      "onAutoForward": "openBrowser"
+      "onAutoForward": "notify"
     }
   },
   "python.analysis.extraPaths": [

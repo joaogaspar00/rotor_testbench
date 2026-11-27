@@ -319,7 +319,6 @@ static const CommandEntry COMMANDS[] = {
     {"THRUST",  0,  0,   cmdThrust,  "THRUST" },
     {"TARE",    0 , 0,   cmdTare,    "TARE" },
     { "THRUST_OFFSET", 0, 0, cmdThrustOffset, "THRUST_OFFSET" },
-    { "ESC",    0,  0,   cmdEsc,     "ESC" },
     { "MODE",   0,  1,   cmdMode,    "MODE [POT|SERVER]" },
     { "BAT",    0,  0,   cmdBat,     "BAT" },
     { "ESC",    0,  0,   cmdEsc,     "ESC" },

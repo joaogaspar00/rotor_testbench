@@ -101,7 +101,7 @@ SECCOES = [
     ("PING / HELP", [
         ("PING",                r"OK PING"),
         ("PING 1",              r"ERROR PING expects 0 values: PING"),
-        ("HELP",                r"OK POT AIR TONE BENCH UNLOCK MOTOR THRUST MODE BAT ESC STOP PING HELP"),
+        ("HELP",                r"OK POT AIR POWER POWER_ZERO TONE BENCH UNLOCK MOTOR THRUST TARE THRUST_OFFSET MODE BAT ESC STOP PING HELP"),
     ]),
     ("Comandos desconhecidos e formato da linha", [
         ("XPTO 1",              r"ERROR unknown command: XPTO"),
